@@ -55,7 +55,7 @@ export default {
     showCreateToken: false,
     newTokenLabel: '',
     newTokenScopes: [] as string[],
-    availableScopes: ['digitalout', 'analogout', 'analogin', 'config:read', 'config:write', 'network', 'i2c:scan'],
+    availableScopes: ['values:read', 'digitalout', 'analogout', 'analogin', 'config:read', 'config:write', 'network', 'i2c:scan'],
     // I2C tab: result of the last scan (or {} before the first one), plus a
     // busy flag for the scan button - unlike the other lazily-loaded tabs
     // this one is meant to be re-run on demand (via its own button), since
@@ -1112,7 +1112,7 @@ export default {
             <button class="nav-link" id="networksettings-tab" data-bs-toggle="tab" data-bs-target="#networksettings" type="button" role="tab" aria-controls="networksettings" aria-selected="false" @click="loadNetworkConfig()">{{ $t("networksettings") }} ({{ $t("betatest") }})</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="false" @click="fetchUsers()">{{ $t("users") }}</button>
+            <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="false" @click="fetchUsers()">{{ $t("securityusers") }}</button>
           </li>
           <li class="nav-item" role="presentation">
             <button class="nav-link" id="apitokens-tab" data-bs-toggle="tab" data-bs-target="#apitokens" type="button" role="tab" aria-controls="apitokens" aria-selected="false" @click="fetchDeviceTokens()">{{ $t("apitokens") }}</button>
@@ -2353,6 +2353,26 @@ export default {
                checks the token store on every request). -->
           <div class="tab-pane fade w-100" id="users" role="tabpanel" aria-labelledby="users-tab">
             <div class="container">
+              <div class="row margint10 align-items-center">
+                <h2>{{ $t("security") }}</h2>
+              </div>
+              <!-- secure_values in /etc/smartpi: measured values (dashboard,
+                   charts, CSV export and their API) only after login or with
+                   a values:read API token, see RequireLoginIfSecure -->
+              <div class="row margint10 align-items-center">
+                <div class="col-4">
+                  <label for="secureValues" style="font-size: 1.1rem">{{ $t("security_securevalues") }}</label>
+                </div>
+                <div class="col-4">
+                  <div class="form-check form-switch form-switch-md">
+                    <input class="form-check-input" type="checkbox" v-model="smartpiConfiguration.SecureValues" @change="saveChange" role="switch" id="secureValues">
+                  </div>
+                </div>
+              </div>
+              <div class="row margint10">
+                <p class="text-muted">{{ $t("security_securevalues_hint") }}</p>
+              </div>
+
               <div class="row margint10 align-items-center">
                 <h2>{{ $t("users") }}</h2>
               </div>
