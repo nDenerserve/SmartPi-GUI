@@ -41,6 +41,35 @@
         password: '' ,
       });
 
+      // "new password" form, shown when Login says the password has to be
+      // changed first (shipped default password, see stores/auth.ts)
+      const minNewPasswordLength = 8;
+      const newPasswordForm = ref({
+        newpassword: '',
+        repeat: '',
+      });
+      const newPasswordLocalError = ref('');
+      const submitNewPassword = () => {
+        newPasswordLocalError.value = '';
+        if (newPasswordForm.value.newpassword.length < minNewPasswordLength) {
+          newPasswordLocalError.value = 'initialpassword_tooshort';
+          return;
+        }
+        if (newPasswordForm.value.newpassword !== newPasswordForm.value.repeat) {
+          newPasswordLocalError.value = 'initialpassword_mismatch';
+          return;
+        }
+        if (newPasswordForm.value.newpassword === form.value.password) {
+          newPasswordLocalError.value = 'initialpassword_same';
+          return;
+        }
+        authStore.setInitialPassword(redirect, {
+          username: form.value.username,
+          password: form.value.password,
+          newpassword: newPasswordForm.value.newpassword,
+        });
+      };
+
       // Views that bounce the user here because they weren't logged in
       // append `?redirect=<path>` (see redirectToLoginWithPath in
       // stores/auth.ts) so login can send them back where they came from
@@ -51,7 +80,7 @@
         redirect = "/";
       }
 
-      return { form, authStore, route, redirect }
+      return { form, authStore, route, redirect, newPasswordForm, newPasswordLocalError, submitNewPassword, minNewPasswordLength }
        
     },
 
@@ -74,27 +103,55 @@
                       <h3 class="h4 font-weight-bold text-theme">Login</h3>
                     </div>
 
-                    <h6 class="h5 mb-0">{{ $t("welcomeback") }}!</h6>
-                    <p class="text-muted mt-2 mb-5">
-                      {{ $t("loginmessage") }}
-                    </p>
+                    <template v-if="authStore.passwordChangeRequired">
+                      <h6 class="h5 mb-0">{{ $t("initialpassword_title") }}</h6>
+                      <p class="text-muted mt-2 mb-5">
+                        {{ $t("initialpassword_message", { min: minNewPasswordLength }) }}
+                      </p>
 
-                    <form @submit.prevent="authStore.loginWithRedirect(redirect,form)">
-                      <div class="form-group">
-                        <label for="username">{{ $t("username") }}</label>
-                        <input v-model="form.username" @focus="authStore.resetLoginerror()" type="username" class="form-control" id="username" />
+                      <form @submit.prevent="submitNewPassword()">
+                        <div class="form-group">
+                          <label for="newpassword">{{ $t("users_newpassword") }}</label>
+                          <input v-model="newPasswordForm.newpassword" type="password" autocomplete="new-password" class="form-control" id="newpassword" />
+                        </div>
+                        <div class="form-group mb-5">
+                          <label for="newpasswordrepeat">{{ $t("initialpassword_repeat") }}</label>
+                          <input v-model="newPasswordForm.repeat" type="password" autocomplete="new-password" class="form-control" id="newpasswordrepeat" />
+                        </div>
+                        <button type="submit" class="btn btn-theme">{{ $t("initialpassword_submit") }}</button>
+                        <button type="button" class="btn btn-link" @click="authStore.cancelPasswordChange()">{{ $t("initialpassword_back") }}</button>
+                      </form>
+                      <div v-if="newPasswordLocalError" class="alert alert-danger mt-3" role="alert">
+                        {{ $t(newPasswordLocalError, { min: minNewPasswordLength }) }}
                       </div>
-                      <div class="form-group mb-5">
-                        <label for="password">{{ $t("password") }}</label>
-                        <input v-model="form.password" @focus="authStore.resetLoginerror()" type="password" class="form-control" id="password" />
+                      <div v-else-if="authStore.initialPasswordError" class="alert alert-danger mt-3" role="alert">
+                        {{ $t("initialpassword_failed") }}: {{ authStore.initialPasswordError }}
                       </div>
-                      <button type="submit" class="btn btn-theme">{{ $t("login") }}</button>
-                      <!-- <a href="#l" class="forgot-link float-right text-primary">Forgot password?</a> -->
-                    </form>
-                    <div v-if="authStore.loginerror" class="alert alert-danger" id="login-alert" role="alert">
-                      {{ $t("errorloginwrongusernameorpassword") }}
-                    </div>
+                    </template>
 
+                    <template v-else>
+                      <h6 class="h5 mb-0">{{ $t("welcomeback") }}!</h6>
+                      <p class="text-muted mt-2 mb-5">
+                        {{ $t("loginmessage") }}
+                      </p>
+
+                      <form @submit.prevent="authStore.loginWithRedirect(redirect,form)">
+                        <div class="form-group">
+                          <label for="username">{{ $t("username") }}</label>
+                          <input v-model="form.username" @focus="authStore.resetLoginerror()" type="username" class="form-control" id="username" />
+                        </div>
+                        <div class="form-group mb-5">
+                          <label for="password">{{ $t("password") }}</label>
+                          <input v-model="form.password" @focus="authStore.resetLoginerror()" type="password" class="form-control" id="password" />
+                        </div>
+                        <button type="submit" class="btn btn-theme">{{ $t("login") }}</button>
+                        <!-- <a href="#l" class="forgot-link float-right text-primary">Forgot password?</a> -->
+                      </form>
+                      <div v-if="authStore.loginerror" class="alert alert-danger" id="login-alert" role="alert">
+                        {{ $t("errorloginwrongusernameorpassword") }}
+                      </div>
+
+                    </template>
                   </div>
                 </div>
 
