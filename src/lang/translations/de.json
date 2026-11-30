@@ -237,7 +237,7 @@
     "securityusers": "Sicherheit / Benutzer",
     "security": "Sicherheit",
     "security_securevalues": "Alle Seiten nur mit Passwort",
-    "security_securevalues_hint": "Wenn aktiv, sind Dashboard, Diagramme und CSV-Export (und die zugehörige API) nur nach der Anmeldung erreichbar. Externe Abrufer wie e.manager, Home Assistant oder Node-RED brauchen dann ein API-Token mit dem Recht „Messwerte lesen“.",
+    "security_securevalues_hint": "Wenn aktiv, sind Dashboard, Diagramme und CSV-Export (und die zugehörige API) nur nach der Anmeldung erreichbar. Externe Abrufer wie Home Assistant oder Node-RED brauchen dann ein API-Token mit dem Recht „Messwerte lesen“. Ausnahme: Die e.manager-Schnittstelle (/api/all/all/now) bleibt für Geräte im lokalen Netz des SmartPi immer ohne Anmeldung erreichbar.",
     "scope_valuesread": "Messwerte lesen (Livedaten, Diagramme, CSV)",
     "users": "Benutzer",
     "users_intro": "Lokale Benutzerkonten dieses SmartPi. Mit diesen Konten meldet man sich an der Weboberfläche an.",

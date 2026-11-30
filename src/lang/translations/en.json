@@ -237,7 +237,7 @@
     "securityusers": "Security / Users",
     "security": "Security",
     "security_securevalues": "All pages require a password",
-    "security_securevalues_hint": "When enabled, the dashboard, charts and CSV export (and their API) are only available after login. External clients such as e.manager, Home Assistant or Node-RED then need an API token with the \"Read measured values\" permission.",
+    "security_securevalues_hint": "When enabled, the dashboard, charts and CSV export (and their API) are only available after login. External clients such as Home Assistant or Node-RED then need an API token with the \"Read measured values\" permission. Exception: the e.manager interface (/api/all/all/now) stays available without login for devices in the SmartPi's local network.",
     "scope_valuesread": "Read measured values (live data, charts, CSV)",
     "users": "Users",
     "users_intro": "Local user accounts on this SmartPi. These accounts are used to log in to the web interface.",
